@@ -435,7 +435,8 @@ function renderQuota() {
   const pub = currentPublished();
   const q = computeQuota(f.top100[state.g][state.d], state.nation, state.g, state.d, pub);
   const unk = `<span class="muted">${T("not published", "non publié")}</span>`;
-  const winnerText = T("European Cup winner", "Vainqueur de la Coupe d’Europe");
+  const winnerText = T("European Cup winner’s place (for the nation)", "Place du vainqueur de la Coupe d’Europe (pour la nation)");
+  const winnerInfo = (name, nat) => ` <span class="muted">— ${T("2025/26 winner", "vainqueur 2025/26")}${T(":", " :")} ${esc(name)} (${esc(nat)}), ${T("for information", "pour information")}</span>`;
   const rows = [
     [T("Competitors in the FIS top 100", "Coureurs dans le top 100 FIS"), q.top100, "COC 2.2"],
     [T("National quota (max. 8)", "Quota national (max. 8)"), q.national, "COC 2.2"],
@@ -443,7 +444,7 @@ function renderQuota() {
     [T("Normal quota (basic + national)", "Quota normal (base + national)"), q.normal, ""],
     [T(`Organising nation: × ${q.mult}, min. 10`, `Nation organisatrice : × ${q.mult}, min. 10`), q.organiser, "EC.2.3.1"],
     ...(isSpeed(state.d) ? [[T("Additional European Cup quota", "Quota additionnel Coupe d’Europe"), q.additional ?? unk, state.d === "DH" ? "EC.2.3.2" : "EC.2.3.2.1"]] : []),
-    [pub && pub.winnerName ? `${winnerText} 2025/26${T(":", " :")} ${esc(pub.winnerName)} (${esc(pub.winner)})` : winnerText, q.winner == null ? unk : (q.winner ? "+ 1" : "0"), "COC 2.4"]
+    [pub && pub.winnerName ? winnerText + winnerInfo(pub.winnerName, pub.winner) : winnerText, q.winner == null ? unk : (q.winner ? "+ 1" : "0"), "COC 2.4"]
   ];
   let h = `<h2>${flag(state.nation)}${T(`${esc(state.nation)} as organising nation`, `${esc(state.nation)} nation organisatrice`)} — ${raceLabel(state.g, state.d)}</h2>`;
   h += `<div class="scroll"><table><thead><tr><th>${T("Item", "Poste")}</th><th class="n">${T("Starts", "Départs")}</th><th>${T("Rule", "Article")}</th></tr></thead><tbody>`;
@@ -477,14 +478,15 @@ function renderVisitor() {
   const q = computeQuota(map, v, state.g, state.d, pub);
   const wc = wcslRows(state.g, state.d).filter(r => r[1] === v);
   const unk = `<span class="muted">${T("not published", "non publié")}</span>`;
-  const winnerText = T("European Cup winner", "Vainqueur de la Coupe d’Europe");
+  const winnerText = T("European Cup winner’s place (for the nation)", "Place du vainqueur de la Coupe d’Europe (pour la nation)");
+  const winnerInfo = (name, nat) => ` <span class="muted">— ${T("2025/26 winner", "vainqueur 2025/26")}${T(":", " :")} ${esc(name)} (${esc(nat)}), ${T("for information", "pour information")}</span>`;
   const rows = [
     [T("Competitors in the FIS top 100", "Coureurs dans le top 100 FIS"), q.top100, "COC 2.2"],
     [T("National quota (max. 8)", "Quota national (max. 8)"), q.national, "COC 2.2"],
     [T("Basic quota", "Quota de base"), q.basic, "COC 2.1"],
     [T("Normal quota (basic + national)", "Quota normal (base + national)"), q.normal, ""],
     ...(isSpeed(state.d) ? [[T("Additional European Cup quota", "Quota additionnel Coupe d’Europe"), EC_NATIONS.includes(v) ? (q.additional ?? unk) : 0, state.d === "DH" ? "EC.2.3.2" : "EC.2.3.2.1"]] : []),
-    [pub && pub.winnerName && q.winner ? `${winnerText} 2025/26${T(":", " :")} ${esc(pub.winnerName)}` : winnerText, q.winner == null ? unk : (q.winner ? "+ 1" : "0"), "COC 2.4"]
+    [pub && pub.winnerName ? winnerText + winnerInfo(pub.winnerName, pub.winner) : winnerText, q.winner == null ? unk : (q.winner ? "+ 1" : "0"), "COC 2.4"]
   ];
   let h = `<h2>${flag(v)}${T(`${esc(v)} quota abroad`, `Quota de ${esc(v)} à l’étranger`)} — ${raceLabel(state.g, state.d)}</h2>`;
   h += `<p class="note">${T(`Starts of ${esc(v)} in any European Cup race it does not organise.`, `Départs de ${esc(v)} dans toute course de Coupe d’Europe qu’elle n’organise pas.`)}</p>`;
