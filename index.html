@@ -44,6 +44,14 @@ tr.sel td{background:var(--hl);font-weight:700}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin:1px 2px 1px 0;white-space:nowrap}
 .t-base{background:#dff3e5;color:var(--ok)}
 .t-500{background:#ddecfc;color:#004c96}
+.recap summary{font-size:19px}.recap-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:10px 0}
+.recap-head p{margin:0}.recap-head .export{margin-left:0}
+.recap-t{font-size:14px;table-layout:fixed}.recap-t th[scope=row]{width:21%;color:var(--ink);font-size:14px;font-weight:600}
+.recap-t th.c,.recap-t td.c{text-align:center}.recap-t .art{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.recap-t tr.rsec td{font-weight:800;color:#fff;font-size:14px;padding:7px 10px}.recap-t tr.s1 td{background:#0b2d5b}.recap-t tr.s2 td{background:#2e9d57}
+.recap-t thead th.c:nth-child(2){background:#f6c915;color:#3a2e00}.recap-t thead th.c:nth-child(3){background:#2e9d57;color:#fff}.recap-t thead th.c:nth-child(4){background:#e0559a;color:#fff}.recap-t thead th.c:nth-child(5){background:#1f6fd1;color:#fff}
+.recap-t td{border-left:1px solid var(--line);text-align:center}
+@media print{.recap-t{font-size:8pt}.recap-t th[scope=row]{font-size:8pt}.recap-head .export{display:none}.recap-t tr.rsec td,.recap-t thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .t-350{background:#e8e1fb;color:#4b2a9a}.t-alt{background:#f1f3f6;color:#4a5a6e}
 .modebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line,#e7edf4)}
 .modebar .k{font-size:12px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -134,6 +142,7 @@ details summary{cursor:pointer;font-weight:700}
     <label><input type="checkbox" value="projection" checked><span data-fr="Prévision">Outlook</span></label>
     <label><input type="checkbox" value="nations" checked><span data-fr="Toutes les nations">All nations</span></label>
     <label><input type="checkbox" value="coureurs"><span data-fr="Liste des coureurs éligibles">List of eligible competitors</span></label>
+    <label><input type="checkbox" value="recap"><span data-fr="Tableau récapitulatif des règles">Summary table of the rules</span></label>
     <label><input type="checkbox" value="rules"><span data-fr="Règles appliquées">Rules applied</span></label>
     <div><button type="button" class="go" id="exportGo" data-fr="Créer le PDF">Create the PDF</button><button type="button" class="cancel" id="exportCancel" data-fr="Annuler">Cancel</button></div>
   </div>
@@ -146,6 +155,62 @@ details summary{cursor:pointer;font-weight:700}
 <section class="panel" id="nations"></section>
 <section class="panel" id="coureurs"></section>
 
+<section class="panel recap" data-lang="en">
+  <details>
+    <summary>Summary table of the rules</summary>
+    <div class="recap-head"><p class="muted">European Cup · FIS Continental Cup Rules 2026/27 · all events</p><button type="button" class="export recapPdf">Export this table as PDF</button></div>
+    <div class="scroll"><table class="recap-t"><thead><tr><th></th><th class="c">Downhill</th><th class="c">Super-G</th><th class="c">Giant Slalom</th><th class="c">Slalom</th></tr></thead><tbody>
+    <tr class="rsec s1"><td colspan="5">1. Number of starts</td></tr>
+    <tr><th scope="row">Basic quota<span class=art>COC 2.1</span></th><td colspan="1">3</td><td colspan="3" class=c>2</td></tr>
+    <tr><th scope="row">National quota<span class=art>COC 2.2</span></th><td colspan="4" class=c>+1 per competitor in the top 100 of the FIS list <b>in the event of the race</b>, max. 8</td></tr>
+    <tr><th scope="row">Normal quota (max.)</th><td colspan="1">3 + 8 = <b>11</b></td><td colspan="3" class=c>2 + 8 = <b>10</b></td></tr>
+    <tr><th scope="row">Additional EC quota (European nations)<span class=art>EC.2.3.2</span></th><td colspan="1">Figure on the FIS quota list; total up to W 16 / M 13</td><td colspan="1">Figure on the FIS quota list; total up to W 15 / M 12</td><td colspan="2" class=c>—</td></tr>
+    <tr><th scope="row">Previous season’s EC winner<span class=art>COC 2.4</span></th><td colspan="4" class=c>+1 for the nation of the winner, in the event</td></tr>
+    <tr><th scope="row">✈️ <b>Abroad</b>: total</th><td colspan="2" class=c>normal + additional + winner</td><td colspan="2" class=c>normal + winner</td></tr>
+    <tr><th scope="row">🏠 <b>Organising nation</b>: total<span class=art>EC.2.3.1</span></th><td colspan="1">normal × 4 (W) / × 3 (M), min. 10, + additional + winner</td><td colspan="1">normal × 3, min. 10, + additional + winner</td><td colspan="2" class=c>normal × 2, min. 10, + winner</td></tr>
+    <tr><th scope="row">Top 30 WCSL<span class=art>COC 2.2.1.2</span></th><td colspan="4" class=c>In addition, outside the quota (personal place)</td></tr>
+    <tr><th scope="row">Downhill training<span class=art>COC 2.5.1</span></th><td colspan="1">+2 (team ≤ 7) / +3 (team 8–15)</td><td colspan="3" class=c>—</td></tr>
+    <tr><th scope="row">Several races at the same venue<span class=art>COC 2.2.1</span></th><td colspan="2" class=c>DH, SG and AC: the highest of the nation’s quotas applies to all</td><td colspan="2" class=c>GS and SL: the higher of the two quotas applies to both</td></tr>
+    <tr class="rsec s2"><td colspan="5">2. Who can take the starts</td></tr>
+    <tr><th scope="row">Basic places (all nations)<span class=art>COC 2.1</span></th><td colspan="1">max. 140 FIS pts in DH or SG</td><td colspan="1">max. 140 FIS pts in DH, SG or GS</td><td colspan="2" class=c>max. 140 FIS pts in any of the 5 events</td></tr>
+    <tr><th scope="row">✈️ <b>Abroad</b>: places beyond the basic quota<span class=art>COC 2.2.2</span></th><td colspan="1">top 350 in DH (or SG/AC if held at the same venue)</td><td colspan="1">top 350 in SG (or DH/AC or GS/AC if held at the same venue)</td><td colspan="1">top 350 in GS (or SL if held at the same venue)</td><td colspan="1">top 350 in SL (or GS if held at the same venue)</td></tr>
+    <tr><th scope="row">Additional EC places<span class=art>EC.2.3.2</span></th><td colspan="1">top 500 in DH or SG</td><td colspan="1">top 500 in DH, SG or GS</td><td colspan="2" class=c>—</td></tr>
+    <tr><th scope="row">🏠 <b>Organising nation</b>: extra places<span class=art>EC.2.3.1</span></th><td colspan="2" class=c>max. 6 competitors on the 140-pt condition only; the others top 500 in DH, SG or GS</td><td colspan="2" class=c>top 500 in any of the 5 events</td></tr>
+    <tr><th scope="row">EC winner’s place<span class=art>COC 2.4</span></th><td colspan="4" class=c>Place of the nation (any competitor, not only the winner), basic-quota condition</td></tr>
+    <tr><th scope="row">Top 30 WCSL place<span class=art>COC 2.2.1.2</span></th><td colspan="4" class=c>The competitor only, in the Continental Cup of his/her region; cannot be given to another competitor</td></tr>
+    <tr><th scope="row">Downhill training<span class=art>COC 2.5.1</span></th><td colspan="1">basic-quota condition (max. 140 pts in DH or SG)</td><td colspan="3" class=c>—</td></tr>
+    </tbody></table></div>
+    <p class="muted">Men and women: same rules, except the organising multiplier in Downhill (× 4 women, × 3 men) and the maximum totals with the additional EC quota. FIS list: the list valid on the first day of the quota period fixes the number of places; the list in force on the race day is used for the individual conditions (140 pts, top 350, top 500).</p>
+  </details>
+</section>
+<section class="panel recap" data-lang="fr" hidden>
+  <details>
+    <summary>Tableau récapitulatif des règles</summary>
+    <div class="recap-head"><p class="muted">Coupe d’Europe · Règlement FIS des Coupes continentales 2026/27 · toutes disciplines</p><button type="button" class="export recapPdf">Exporter ce tableau en PDF</button></div>
+    <div class="scroll"><table class="recap-t"><thead><tr><th></th><th class="c">Descente</th><th class="c">Super-G</th><th class="c">Géant</th><th class="c">Slalom</th></tr></thead><tbody>
+    <tr class="rsec s1"><td colspan="5">1. Nombre de places</td></tr>
+    <tr><th scope="row">Quota de base<span class=art>COC 2.1</span></th><td colspan="1">3</td><td colspan="3" class=c>2</td></tr>
+    <tr><th scope="row">Quota national<span class=art>COC 2.2</span></th><td colspan="4" class=c>+1 par coureur classé dans le top 100 de la liste FIS <b>dans la discipline de la course</b>, 8 au maximum</td></tr>
+    <tr><th scope="row">Quota normal (max.)</th><td colspan="1">3 + 8 = <b>11</b></td><td colspan="3" class=c>2 + 8 = <b>10</b></td></tr>
+    <tr><th scope="row">Quota additionnel CE (nations européennes)<span class=art>EC.2.3.2</span></th><td colspan="1">Chiffre de la liste des quotas FIS ; total jusqu’à D 16 / H 13</td><td colspan="1">Chiffre de la liste des quotas FIS ; total jusqu’à D 15 / H 12</td><td colspan="2" class=c>—</td></tr>
+    <tr><th scope="row">Vainqueur CE de la saison précédente<span class=art>COC 2.4</span></th><td colspan="4" class=c>+1 pour la nation du vainqueur, dans la discipline</td></tr>
+    <tr><th scope="row">✈️ <b>À l’étranger</b> : total</th><td colspan="2" class=c>normal + additionnel + vainqueur</td><td colspan="2" class=c>normal + vainqueur</td></tr>
+    <tr><th scope="row">🏠 <b>Nation organisatrice</b> : total<span class=art>EC.2.3.1</span></th><td colspan="1">normal × 4 (D) / × 3 (H), min. 10, + additionnel + vainqueur</td><td colspan="1">normal × 3, min. 10, + additionnel + vainqueur</td><td colspan="2" class=c>normal × 2, min. 10, + vainqueur</td></tr>
+    <tr><th scope="row">Top 30 WCSL<span class=art>COC 2.2.1.2</span></th><td colspan="4" class=c>En plus, hors quota (place personnelle)</td></tr>
+    <tr><th scope="row">Entraînements de descente<span class=art>COC 2.5.1</span></th><td colspan="1">+2 (équipe ≤ 7) / +3 (équipe 8 à 15)</td><td colspan="3" class=c>—</td></tr>
+    <tr><th scope="row">Plusieurs courses sur le même site<span class=art>COC 2.2.1</span></th><td colspan="2" class=c>DH, SG et AC : le plus élevé des quotas de la nation vaut pour toutes</td><td colspan="2" class=c>GS et SL : le plus élevé des deux quotas vaut pour les deux</td></tr>
+    <tr class="rsec s2"><td colspan="5">2. Qui peut prendre les places</td></tr>
+    <tr><th scope="row">Places du quota de base (toutes nations)<span class=art>COC 2.1</span></th><td colspan="1">140 pts FIS au plus en DH ou SG</td><td colspan="1">140 pts FIS au plus en DH, SG ou GS</td><td colspan="2" class=c>140 pts FIS au plus dans l’une des 5 disciplines</td></tr>
+    <tr><th scope="row">✈️ <b>À l’étranger</b> : places au-delà du quota de base<span class=art>COC 2.2.2</span></th><td colspan="1">top 350 en DH (ou SG / AC si au même rendez-vous)</td><td colspan="1">top 350 en SG (ou DH / AC, GS / AC si au même rendez-vous)</td><td colspan="1">top 350 en GS (ou SL si au même rendez-vous)</td><td colspan="1">top 350 en SL (ou GS si au même rendez-vous)</td></tr>
+    <tr><th scope="row">Places du quota additionnel CE<span class=art>EC.2.3.2</span></th><td colspan="1">top 500 en DH ou SG</td><td colspan="1">top 500 en DH, SG ou GS</td><td colspan="2" class=c>—</td></tr>
+    <tr><th scope="row">🏠 <b>Nation organisatrice</b> : places en plus<span class=art>EC.2.3.1</span></th><td colspan="2" class=c>6 coureurs au plus avec la seule condition des 140 pts ; les autres top 500 en DH, SG ou GS</td><td colspan="2" class=c>top 500 dans l’une des 5 disciplines</td></tr>
+    <tr><th scope="row">Place du vainqueur CE<span class=art>COC 2.4</span></th><td colspan="4" class=c>Place de la nation (pas seulement le vainqueur), condition du quota de base</td></tr>
+    <tr><th scope="row">Place top 30 WCSL<span class=art>COC 2.2.1.2</span></th><td colspan="4" class=c>Le coureur seul, dans la Coupe continentale de sa région ; non transmissible</td></tr>
+    <tr><th scope="row">Entraînements de descente<span class=art>COC 2.5.1</span></th><td colspan="1">condition du quota de base (140 pts au plus en DH ou SG)</td><td colspan="3" class=c>—</td></tr>
+    </tbody></table></div>
+    <p class="muted">Hommes et dames : mêmes règles, sauf le multiplicateur de la nation organisatrice en descente (× 4 dames, × 3 hommes) et les totaux maximum avec le quota additionnel CE. Liste FIS : la liste valable le premier jour de la période de quotas fixe le nombre de places ; la liste en vigueur le jour de la course sert pour les conditions individuelles (140 pts, top 350, top 500).</p>
+  </details>
+</section>
 <section class="panel note rules" data-lang="en">
   <details>
     <summary>Rules applied</summary>
@@ -631,7 +696,7 @@ document.getElementById("exportCancel").addEventListener("click", () => { export
 document.getElementById("exportGo").addEventListener("click", () => {
   const today = todayIso();
   // Parts left unticked are not printed.
-  const parts = { quota: ["#quota", "#visiteur"], projection: ["#projection"], nations: ["#nations"], coureurs: ["#coureurs"], rules: [".rules"] };
+  const parts = { quota: ["#quota", "#visiteur"], projection: ["#projection"], nations: ["#nations"], coureurs: ["#coureurs"], rules: [".rules"], recap: [".recap"] };
   const skipped = [];
   exportBox.querySelectorAll("input").forEach(box => {
     if (box.checked) return;
@@ -655,6 +720,21 @@ document.getElementById("exportGo").addEventListener("click", () => {
   skipped.forEach(el => el.classList.remove("noprint"));
   exportBox.hidden = true;
 });
+
+// Summary table alone in the PDF.
+document.querySelectorAll(".recapPdf").forEach(b => b.addEventListener("click", () => {
+  const box = b.closest(".recap");
+  const others = [...document.querySelectorAll("main > *, #printHead")].filter(el => el !== box);
+  others.forEach(el => el.classList.add("noprint"));
+  const det = box.querySelector("details"), wasOpen = det.open;
+  det.open = true;
+  const pageTitle = document.title;
+  document.title = T("European Cup quotas - summary of the rules 2026-27", "Quotas Coupe d’Europe - récapitulatif des règles 2026-27");
+  window.print();
+  document.title = pageTitle;
+  det.open = wasOpen;
+  others.forEach(el => el.classList.remove("noprint"));
+}));
 
 applyLanguage();
 loadNation(state.nation);
