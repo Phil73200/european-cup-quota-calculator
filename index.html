@@ -44,7 +44,7 @@ tr.sel td{background:var(--hl);font-weight:700}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin:1px 2px 1px 0;white-space:nowrap}
 .t-base{background:#dff3e5;color:var(--ok)}
 .t-500{background:#ddecfc;color:#004c96}
-.recap summary{font-size:19px}.recap-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:10px 0}
+.recap-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:10px 0}
 .recap-head p{margin:0}.recap-head .export{margin-left:0}
 .recap-t{font-size:14px;table-layout:fixed}.recap-t th[scope=row]{width:21%;color:var(--ink);font-size:14px;font-weight:600}
 .recap-t th.c,.recap-t td.c{text-align:center}.recap-t .art{display:block;font-size:11px;color:var(--muted);font-weight:500}
@@ -64,8 +64,9 @@ tr.sel td{background:var(--hl);font-weight:700}
 .check{font-size:14px;margin-top:8px}
 .check.ok{color:var(--ok)}.check.ko{color:var(--bad)}
 details summary{cursor:pointer;font-weight:700}
-#nations summary h2{display:inline;margin:0}#nations summary{padding:2px 0}#nations details[open] summary{margin-bottom:10px}
-#nations .hint{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
+.fold summary h2,.rules summary h2{display:inline;margin:0}.fold summary,.rules summary{padding:2px 0}.fold details[open] summary,.rules details[open] summary{margin-bottom:10px}
+.hint{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
+.rules h3{font-size:16px;margin:16px 0 4px}.rules-detail{margin-top:18px}
 #visiteur .vbig{display:flex;align-items:baseline;gap:10px;margin:4px 0 12px}#visiteur .vbig b{font-size:34px;color:#0b2d5b;line-height:1}
 #visiteur .vwcsl{margin:6px 0 0;padding-left:18px}
 .home-back{padding:10px max(16px,calc((100vw - 1150px)/2)) 0}
@@ -81,7 +82,7 @@ details summary{cursor:pointer;font-weight:700}
 #exportBox .cancel{border:1px solid #9cb4cc;background:#fff;color:var(--ink);font:inherit;border-radius:10px;padding:8px 14px;cursor:pointer}
 /* PDF export (browser print → Save as PDF): only the results of the selected nation and event. */
 @media print{
-  #nations .hint{display:none}
+  .hint{display:none}
   @page{size:A4;margin:12mm}
   body{background:#fff;font-size:11pt}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -142,8 +143,7 @@ details summary{cursor:pointer;font-weight:700}
     <label><input type="checkbox" value="projection" checked><span data-fr="Prévision">Outlook</span></label>
     <label><input type="checkbox" value="nations" checked><span data-fr="Toutes les nations">All nations</span></label>
     <label><input type="checkbox" value="coureurs"><span data-fr="Liste des coureurs éligibles">List of eligible competitors</span></label>
-    <label><input type="checkbox" value="recap"><span data-fr="Tableau récapitulatif des règles">Summary table of the rules</span></label>
-    <label><input type="checkbox" value="rules"><span data-fr="Règles appliquées">Rules applied</span></label>
+    <label><input type="checkbox" value="rules"><span data-fr="Règles (tableau récapitulatif et détail)">Rules (summary table and details)</span></label>
     <div><button type="button" class="go" id="exportGo" data-fr="Créer le PDF">Create the PDF</button><button type="button" class="cancel" id="exportCancel" data-fr="Annuler">Cancel</button></div>
   </div>
 </section>
@@ -152,12 +152,13 @@ details summary{cursor:pointer;font-weight:700}
 <section class="panel" id="quota"></section>
 <section class="panel" id="visiteur"></section>
 <section class="panel" id="projection" hidden></section>
-<section class="panel" id="nations"></section>
-<section class="panel" id="coureurs"></section>
+<section class="panel fold" id="nations"></section>
+<section class="panel fold" id="coureurs"></section>
 
-<section class="panel recap" data-lang="en">
+<section class="panel rules recap" data-lang="en">
   <details>
-    <summary>Summary table of the rules</summary>
+    <summary><h2>Rules</h2><span class="hint">summary table and details — click to show</span></summary>
+    <h3>Summary table</h3>
     <div class="recap-head"><p class="muted">European Cup · FIS Continental Cup Rules 2026/27 · all events</p><button type="button" class="export recapPdf">Export this table as PDF</button></div>
     <div class="scroll"><table class="recap-t"><thead><tr><th></th><th class="c">Downhill</th><th class="c">Super-G</th><th class="c">Giant Slalom</th><th class="c">Slalom</th></tr></thead><tbody>
     <tr class="rsec s1"><td colspan="5">1. Number of starts</td></tr>
@@ -181,11 +182,32 @@ details summary{cursor:pointer;font-weight:700}
     <tr><th scope="row">Downhill training<span class=art>COC 2.5.1</span></th><td colspan="1">basic-quota condition (max. 140 pts in DH or SG)</td><td colspan="3" class=c>—</td></tr>
     </tbody></table></div>
     <p class="muted">Men and women: same rules, except the organising multiplier in Downhill (× 4 women, × 3 men) and the maximum totals with the additional EC quota. FIS list: the list valid on the first day of the quota period fixes the number of places; the list in force on the race day is used for the individual conditions (140 pts, top 350, top 500).</p>
+  
+    <div class="rules-detail note">
+    <h3>Rules applied in detail</h3>
+    <ul>
+      <li><b>Basic quota</b> (COC 2.1): 3 in Downhill, 2 in the other events. Competitors with max. 140 FIS points in DH or SG (Downhill), in DH, SG or GS (Super-G), in any of the five events (Giant Slalom and Slalom).</li>
+      <li><b>National quota</b> (COC 2.2): one start per competitor of the nation ranked in the top 100 of the FIS points list in the event, max. 8.</li>
+      <li><b>Individual condition</b> (COC 2.2.2): beyond the basic quota, a competitor must be ranked in the top 350 of the valid FIS points list in the event concerned, or in one of the events held at the same venue (DH / SG / AC, SG / GS / AC, SL / GS). This applies to every nation racing abroad.</li>
+      <li><b>Organising nation</b> (EC.2.3.1): normal quota × 3 in speed events (Women's Downhill × 4), × 2 in Giant Slalom and Slalom, with a minimum of 10. Speed events: up to 6 competitors may enter with the 140-point condition only; the others must be ranked in the top 500 in DH, SG or GS. Giant Slalom and Slalom: the additional competitors must be ranked in the top 500 in one of the five events.</li>
+      <li><b>Additional European Cup quota</b> (EC.2.3.2 and EC.2.3.2.1): Downhill and Super-G only, figure published by FIS on the quota list of the period (Downhill: max. 16 starts for women, 13 for men; Super-G: 15 and 12).</li>
+      <li><b>European Cup winner</b> (COC 2.4): one additional start in the event. The FIS checklist requires max. 140 FIS points in DH or SG; the rule itself does not.</li>
+      <li><b>Top 30 WCSL</b> (COC 2.2.1.2): these competitors are not counted in the quota and may start in every race of the event. The World Cup Start List is read on fis-ski.com and refreshed at most every hour.</li>
+      <li><b>Downhill training</b> (COC 2.5.1): 2 additional competitors for teams of up to 7 (basic + national quota), 3 for teams of 8 to 15, with the condition of art. 2.1.</li>
+      <li><b>DH, SG and AC at the same venue</b> (COC 2.2.1): the nation's highest of the three quotas applies to all of them. <b>GS and SL at the same venue</b> (COC 2.2.1.1): the higher of the two quotas applies to both, winner's extra start included.</li>
+      <li><b>Quota periods</b>: quotas are fixed for the whole period, on the FIS points list valid on the first day of the period.</li>
+      <li>Quotas published by FIS can be lower than the count when a competitor had no result in the previous season (FIS Points Rules art. 7.1.5). The published figure is used when available.</li>
+    </ul>
+    <p>Sources: FIS Rules for the Alpine Continental Cups 2026/27, FIS “Checklist for conditions EC quotas”, FIS Continental Cup quota periods 2026/27, FIS Continental Cup quota lists.</p>
+  
+    </div>
   </details>
 </section>
-<section class="panel recap" data-lang="fr" hidden>
+
+<section class="panel rules recap" data-lang="fr" hidden>
   <details>
-    <summary>Tableau récapitulatif des règles</summary>
+    <summary><h2>Règles</h2><span class="hint">tableau récapitulatif et détail — cliquer pour afficher</span></summary>
+    <h3>Tableau récapitulatif</h3>
     <div class="recap-head"><p class="muted">Coupe d’Europe · Règlement FIS des Coupes continentales 2026/27 · toutes disciplines</p><button type="button" class="export recapPdf">Exporter ce tableau en PDF</button></div>
     <div class="scroll"><table class="recap-t"><thead><tr><th></th><th class="c">Descente</th><th class="c">Super-G</th><th class="c">Géant</th><th class="c">Slalom</th></tr></thead><tbody>
     <tr class="rsec s1"><td colspan="5">1. Nombre de places</td></tr>
@@ -209,30 +231,9 @@ details summary{cursor:pointer;font-weight:700}
     <tr><th scope="row">Entraînements de descente<span class=art>COC 2.5.1</span></th><td colspan="1">condition du quota de base (140 pts au plus en DH ou SG)</td><td colspan="3" class=c>—</td></tr>
     </tbody></table></div>
     <p class="muted">Hommes et dames : mêmes règles, sauf le multiplicateur de la nation organisatrice en descente (× 4 dames, × 3 hommes) et les totaux maximum avec le quota additionnel CE. Liste FIS : la liste valable le premier jour de la période de quotas fixe le nombre de places ; la liste en vigueur le jour de la course sert pour les conditions individuelles (140 pts, top 350, top 500).</p>
-  </details>
-</section>
-<section class="panel note rules" data-lang="en">
-  <details>
-    <summary>Rules applied</summary>
-    <ul>
-      <li><b>Basic quota</b> (COC 2.1): 3 in Downhill, 2 in the other events. Competitors with max. 140 FIS points in DH or SG (Downhill), in DH, SG or GS (Super-G), in any of the five events (Giant Slalom and Slalom).</li>
-      <li><b>National quota</b> (COC 2.2): one start per competitor of the nation ranked in the top 100 of the FIS points list in the event, max. 8.</li>
-      <li><b>Individual condition</b> (COC 2.2.2): beyond the basic quota, a competitor must be ranked in the top 350 of the valid FIS points list in the event concerned, or in one of the events held at the same venue (DH / SG / AC, SG / GS / AC, SL / GS). This applies to every nation racing abroad.</li>
-      <li><b>Organising nation</b> (EC.2.3.1): normal quota × 3 in speed events (Women's Downhill × 4), × 2 in Giant Slalom and Slalom, with a minimum of 10. Speed events: up to 6 competitors may enter with the 140-point condition only; the others must be ranked in the top 500 in DH, SG or GS. Giant Slalom and Slalom: the additional competitors must be ranked in the top 500 in one of the five events.</li>
-      <li><b>Additional European Cup quota</b> (EC.2.3.2 and EC.2.3.2.1): Downhill and Super-G only, figure published by FIS on the quota list of the period (Downhill: max. 16 starts for women, 13 for men; Super-G: 15 and 12).</li>
-      <li><b>European Cup winner</b> (COC 2.4): one additional start in the event. The FIS checklist requires max. 140 FIS points in DH or SG; the rule itself does not.</li>
-      <li><b>Top 30 WCSL</b> (COC 2.2.1.2): these competitors are not counted in the quota and may start in every race of the event. The World Cup Start List is read on fis-ski.com and refreshed at most every hour.</li>
-      <li><b>Downhill training</b> (COC 2.5.1): 2 additional competitors for teams of up to 7 (basic + national quota), 3 for teams of 8 to 15, with the condition of art. 2.1.</li>
-      <li><b>DH, SG and AC at the same venue</b> (COC 2.2.1): the nation's highest of the three quotas applies to all of them. <b>GS and SL at the same venue</b> (COC 2.2.1.1): the higher of the two quotas applies to both, winner's extra start included.</li>
-      <li><b>Quota periods</b>: quotas are fixed for the whole period, on the FIS points list valid on the first day of the period.</li>
-      <li>Quotas published by FIS can be lower than the count when a competitor had no result in the previous season (FIS Points Rules art. 7.1.5). The published figure is used when available.</li>
-    </ul>
-    <p>Sources: FIS Rules for the Alpine Continental Cups 2026/27, FIS “Checklist for conditions EC quotas”, FIS Continental Cup quota periods 2026/27, FIS Continental Cup quota lists.</p>
-  </details>
-</section>
-<section class="panel note rules" data-lang="fr" hidden>
-  <details>
-    <summary>Règles appliquées</summary>
+  
+    <div class="rules-detail note">
+    <h3>Détail des règles appliquées</h3>
     <ul>
       <li><b>Quota de base</b> (COC 2.1) : 3 en descente, 2 dans les autres disciplines. Coureurs ayant au plus 140 points FIS en DH ou SG (descente), en DH, SG ou GS (super-G), dans l’une des cinq disciplines (géant et slalom).</li>
       <li><b>Quota national</b> (COC 2.2) : un départ par coureur de la nation classé dans le top 100 de la liste FIS de la discipline, au maximum 8.</li>
@@ -247,8 +248,10 @@ details summary{cursor:pointer;font-weight:700}
       <li>Les quotas publiés par la FIS peuvent être inférieurs au calcul lorsqu’un coureur n’a eu aucun résultat la saison précédente (règlement des points FIS, art. 7.1.5). Le chiffre publié est utilisé quand il existe.</li>
     </ul>
     <p>Sources : règlement FIS des Coupes continentales alpines 2026/27, fiche FIS « Checklist for conditions EC quotas », périodes de quotas FIS 2026/27, listes de quotas FIS des Coupes continentales.</p>
+  
+    </div>
   </details>
-
+</section>
 
 </main>
 <footer class="pub-foot"><a href="https://infos-fis.fr/">infos-fis.fr</a></footer>
@@ -566,7 +569,8 @@ function renderAthletes() {
   const cell = x => x && x.rank > 0 ? `${x.rank}<br><span class="muted">${x.pts.toFixed(2)}</span>` : "—";
   const cols = isSpeed(d) ? ["DH", "SG", "GS"] : ["SL", "GS", "SG", "DH"];
   const wcsl = list.filter(x => x.e.wcsl).length;
-  let h = `<h2>${flag(state.nation)}${T(`Eligible ${esc(state.nation)} competitors`, `Coureurs ${esc(state.nation)} éligibles`)} — ${ab ? T("abroad", "à l’étranger") : T("organising nation", "nation organisatrice")} (${list.length})</h2>`;
+  const wasOpen = !!el.querySelector("details[open]");
+  let h = `<details${wasOpen ? " open" : ""}><summary><h2>${flag(state.nation)}${T(`Eligible ${esc(state.nation)} competitors`, `Coureurs ${esc(state.nation)} éligibles`)} — ${ab ? T("abroad", "à l’étranger") : T("organising nation", "nation organisatrice")} (${list.length})</h2><span class="hint">${T("(click to show)", "(cliquer pour afficher)")}</span></summary>`;
   if (ab) {
     const n350 = list.filter(x => x.e.top350 && !x.e.wcsl).length;
     const nAlt = list.filter(x => !x.e.top350 && x.e.top350alt.length && !x.e.wcsl).length;
@@ -596,7 +600,7 @@ function renderAthletes() {
   }
   if (!list.length) h += `<tr><td colspan="${cols.length + 3}" class="muted">${T("No eligible competitor on this FIS list.", "Aucun coureur éligible sur cette liste FIS.")}</td></tr>`;
   h += "</tbody></table></div>";
-  h += `<p class="muted">${T("FIS list No. ", "Liste FIS n° ")}${esc(f.list.name)}.</p>`;
+  h += `<p class="muted">${T("FIS list No. ", "Liste FIS n° ")}${esc(f.list.name)}.</p></details>`;
   el.innerHTML = h;
 }
 
@@ -696,7 +700,7 @@ document.getElementById("exportCancel").addEventListener("click", () => { export
 document.getElementById("exportGo").addEventListener("click", () => {
   const today = todayIso();
   // Parts left unticked are not printed.
-  const parts = { quota: ["#quota", "#visiteur"], projection: ["#projection"], nations: ["#nations"], coureurs: ["#coureurs"], rules: [".rules"], recap: [".recap"] };
+  const parts = { quota: ["#quota", "#visiteur"], projection: ["#projection"], nations: ["#nations"], coureurs: ["#coureurs"], rules: [".rules"] };
   const skipped = [];
   exportBox.querySelectorAll("input").forEach(box => {
     if (box.checked) return;
@@ -724,7 +728,7 @@ document.getElementById("exportGo").addEventListener("click", () => {
 // Summary table alone in the PDF.
 document.querySelectorAll(".recapPdf").forEach(b => b.addEventListener("click", () => {
   const box = b.closest(".recap");
-  const others = [...document.querySelectorAll("main > *, #printHead")].filter(el => el !== box);
+  const others = [...document.querySelectorAll("main > *, #printHead")].filter(el => el !== box).concat([...box.querySelectorAll(".rules-detail, summary")]);
   others.forEach(el => el.classList.add("noprint"));
   const det = box.querySelector("details"), wasOpen = det.open;
   det.open = true;
