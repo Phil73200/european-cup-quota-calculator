@@ -141,7 +141,7 @@ details summary{cursor:pointer;font-weight:700}
     <div class="k" data-fr="Parties à mettre dans le PDF :">Parts to include in the PDF:</div>
     <label><input type="checkbox" value="quota" checked><span data-fr="Nombre de places">Number of starts</span></label>
     <label><input type="checkbox" value="projection" checked><span data-fr="Prévision">Outlook</span></label>
-    <label><input type="checkbox" value="nations" checked><span data-fr="Toutes les nations">All nations</span></label>
+    <label><input type="checkbox" value="nations" checked><span data-fr="Quota de toutes les nations">Quota of all nations</span></label>
     <label><input type="checkbox" value="coureurs"><span data-fr="Liste des coureurs éligibles">List of eligible competitors</span></label>
     <label><input type="checkbox" value="rules"><span data-fr="Règles (tableau récapitulatif et détail)">Rules (summary table and details)</span></label>
     <div><button type="button" class="go" id="exportGo" data-fr="Créer le PDF">Create the PDF</button><button type="button" class="cancel" id="exportCancel" data-fr="Annuler">Cancel</button></div>
@@ -535,7 +535,7 @@ function renderNations() {
   const rows = [...set].map(n => ({ n, q: computeQuota(map, n, state.g, state.d, pub) }))
     .sort((a, b) => b.q.normal - a.q.normal || b.q.top100 - a.q.top100 || a.n.localeCompare(b.n));
   const wasOpen = !!el.querySelector("details[open]");
-  let h = `<details${wasOpen ? " open" : ""}><summary><h2>${T("All nations", "Toutes les nations")} — ${raceLabel(state.g, state.d)}</h2><span class="hint">${T("(click to show)", "(cliquer pour afficher)")}</span></summary>`;
+  let h = `<details${wasOpen ? " open" : ""}><summary><h2>${T("Quota of all nations", "Quota de toutes les nations")} — ${raceLabel(state.g, state.d)}</h2><span class="hint">${T("(click to show)", "(cliquer pour afficher)")}</span></summary>`;
   h += `<p class="note">${T(abroad() ? `Starts of each nation in a European Cup race it does not organise. Nations not listed have the basic quota only (${state.d === "DH" ? 3 : 2}).` : `Starts of each nation in a European Cup race organised by ${esc(state.nation)}. Nations not listed have the basic quota only (${state.d === "DH" ? 3 : 2}).`, abroad() ? `Départs de chaque nation dans une course de Coupe d’Europe qu’elle n’organise pas. Les nations absentes du tableau n’ont que le quota de base (${state.d === "DH" ? 3 : 2}).` : `Départs de chaque nation dans une course de Coupe d’Europe organisée par ${esc(state.nation)}. Les nations absentes du tableau n’ont que le quota de base (${state.d === "DH" ? 3 : 2}).`)}</p>`;
   h += `<div class="scroll"><table><thead><tr><th>Nation</th><th class="n">Top 100</th><th class="n">National</th><th class="n">${T("Basic", "Base")}</th><th class="n">Normal</th>${isSpeed(state.d) ? `<th class="n">${T("Additional EC", "Additionnel CE")}</th>` : ""}<th class="n">${T("EC winner", "Vainqueur CE")}</th><th class="n">${T("Starts", "Départs")}</th><th class="n">+ Top 30 WCSL</th></tr></thead><tbody>`;
   for (const { n, q } of rows) {
