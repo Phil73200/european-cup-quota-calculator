@@ -52,6 +52,10 @@ tr.sel td{background:var(--hl);font-weight:700}
 .check{font-size:14px;margin-top:8px}
 .check.ok{color:var(--ok)}.check.ko{color:var(--bad)}
 details summary{cursor:pointer;font-weight:700}
+#nations summary h2{display:inline;margin:0}#nations summary{padding:2px 0}#nations details[open] summary{margin-bottom:10px}
+#nations .hint{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
+#visiteur .vbig{display:flex;align-items:baseline;gap:10px;margin:4px 0 12px}#visiteur .vbig b{font-size:34px;color:#0b2d5b;line-height:1}
+#visiteur .vwcsl{margin:6px 0 0;padding-left:18px}
 .home-back{padding:10px max(16px,calc((100vw - 1150px)/2)) 0}
 .home-back a{color:var(--blue);font-weight:700;text-decoration:none}
 .export{margin-left:auto;border:2px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:800;border-radius:10px;padding:9px 16px;cursor:pointer}
@@ -65,6 +69,7 @@ details summary{cursor:pointer;font-weight:700}
 #exportBox .cancel{border:1px solid #9cb4cc;background:#fff;color:var(--ink);font:inherit;border-radius:10px;padding:8px 14px;cursor:pointer}
 /* PDF export (browser print → Save as PDF): only the results of the selected nation and event. */
 @media print{
+  #nations .hint{display:none}
   @page{size:A4;margin:12mm}
   body{background:#fff;font-size:11pt}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -95,14 +100,14 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1 data-fr="Calculette des quotas Coupe d’Europe">European Cup Quota Calculator</h1><p data-fr="Nation organisatrice · Descente, super-G, géant et slalom · Règlement FIS des Coupes continentales 2026/27">Organising nation · Downhill, Super-G, Giant Slalom and Slalom · FIS Continental Cup Rules 2026/27</p></header>
+<header><h1 data-fr="Calculette des quotas Coupe d’Europe">European Cup Quota Calculator</h1><p data-fr="Quotas à domicile et à l’étranger · Descente, super-G, géant et slalom · Règlement FIS des Coupes continentales 2026/27">Quotas at home and abroad · Downhill, Super-G, Giant Slalom and Slalom · FIS Continental Cup Rules 2026/27</p></header>
 <main>
 
 <div id="printHead"><h1></h1><p></p></div>
 <section class="panel" id="controlsPanel">
   <div class="controls">
     <div class="control">
-      <label for="nation" data-fr="Nation organisatrice">Organising nation</label>
+      <label for="nation">Nation</label>
       <select id="nation"></select>
     </div>
     <div class="control">
@@ -118,6 +123,7 @@ details summary{cursor:pointer;font-weight:700}
   <div id="exportBox" hidden>
     <div class="k" data-fr="Parties à mettre dans le PDF :">Parts to include in the PDF:</div>
     <label><input type="checkbox" value="quota" checked><span data-fr="Nombre de places">Number of starts</span></label>
+    <label><input type="checkbox" value="visiteur" checked><span data-fr="Quota à l’étranger">Quota abroad</span></label>
     <label><input type="checkbox" value="projection" checked><span data-fr="Prévision">Outlook</span></label>
     <label><input type="checkbox" value="nations" checked><span data-fr="Toutes les nations">All nations</span></label>
     <label><input type="checkbox" value="coureurs"><span data-fr="Liste des coureurs éligibles">List of eligible competitors</span></label>
@@ -128,6 +134,7 @@ details summary{cursor:pointer;font-weight:700}
 
 <section class="panel" id="periode"><p class="muted" data-fr="Chargement de la liste FIS…">Loading the FIS points list…</p></section>
 <section class="panel" id="quota"></section>
+<section class="panel" id="visiteur"></section>
 <section class="panel" id="projection" hidden></section>
 <section class="panel" id="nations"></section>
 <section class="panel" id="coureurs"></section>
@@ -226,7 +233,7 @@ const cacheByNation = {};
 const fmt = iso => iso ? iso.split("-").reverse().join(".") : "—";
 const todayIso = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-// Language: French when France is the organising nation, English otherwise.
+// Language: French when France is the chosen nation, English otherwise.
 const isFr = () => state.nation === "FRA";
 const T = (en, fr) => isFr() ? fr : en;
 const EVENT_NAMES = { DH: ["Downhill", "Descente"], SG: ["Super-G", "Super-G"], GS: ["Giant Slalom", "Géant"], SL: ["Slalom", "Slalom"] };
@@ -376,6 +383,40 @@ function renderQuota() {
   el.innerHTML = h;
 }
 
+// Quota of the nation racing abroad: the same in every European Cup race it does not organise.
+function renderVisitor() {
+  const el = document.getElementById("visiteur");
+  const f = state.frozen;
+  if (!f) { el.innerHTML = ""; return; }
+  const pub = currentPublished();
+  const map = f.top100[state.g][state.d];
+  const v = state.nation;
+  const q = computeQuota(map, v, state.g, state.d, pub);
+  const wc = wcslRows(state.g, state.d).filter(r => r[1] === v);
+  const unk = `<span class="muted">${T("not published", "non publié")}</span>`;
+  const winnerText = T("European Cup winner", "Vainqueur de la Coupe d’Europe");
+  const rows = [
+    [T("Competitors in the FIS top 100", "Coureurs dans le top 100 FIS"), q.top100, "COC 2.2"],
+    [T("National quota (max. 8)", "Quota national (max. 8)"), q.national, "COC 2.2"],
+    [T("Basic quota", "Quota de base"), q.basic, "COC 2.1"],
+    [T("Normal quota (basic + national)", "Quota normal (base + national)"), q.normal, ""],
+    ...(isSpeed(state.d) ? [[T("Additional European Cup quota", "Quota additionnel Coupe d’Europe"), EC_NATIONS.includes(v) ? (q.additional ?? unk) : 0, state.d === "DH" ? "EC.2.3.2" : "EC.2.3.2.1"]] : []),
+    [pub && pub.winnerName && q.winner ? `${winnerText} 2025/26${T(":", " :")} ${esc(pub.winnerName)}` : winnerText, q.winner == null ? unk : (q.winner ? "+ 1" : "0"), "COC 2.4"]
+  ];
+  let h = `<h2>${flag(v)}${T(`${esc(v)} quota abroad`, `Quota de ${esc(v)} à l’étranger`)} — ${raceLabel(state.g, state.d)}</h2>`;
+  h += `<p class="note">${T(`Starts of ${esc(v)} in any European Cup race it does not organise.`, `Départs de ${esc(v)} dans toute course de Coupe d’Europe qu’elle n’organise pas.`)}</p>`;
+  h += `<div class="vbig"><b>${q.visiting}</b><span>${T("starts", "départs")}${wc.length ? T(` + ${wc.length} top 30 WCSL outside the quota`, ` + ${wc.length} top 30 WCSL hors quota`) : ""}</span></div>`;
+  h += `<div class="scroll"><table><thead><tr><th>${T("Item", "Poste")}</th><th class="n">${T("Starts", "Départs")}</th><th>${T("Rule", "Article")}</th></tr></thead><tbody>`;
+  for (const [k, val, a] of rows) h += `<tr><td>${k}</td><td class="n">${val}</td><td class="art">${a}</td></tr>`;
+  h += `<tr class="total"><td>${T(`Total quota of ${esc(v)} abroad`, `Quota total de ${esc(v)} à l’étranger`)}</td><td class="n">${q.visiting}</td><td></td></tr>`;
+  h += `<tr><td>${T("Plus, top 30 WCSL (outside the quota)", "En plus, top 30 WCSL (hors quota)")}${wc.length ? `<ul class="vwcsl">${wc.map(r => `<li>${esc(r[0])} <span class="muted">(WCSL ${r[2]})</span></li>`).join("")}</ul>` : ""}</td><td class="n">${wc.length ? "+ " + wc.length : "0"}</td><td class="art">COC 2.2.1.2</td></tr>`;
+  if (state.d === "DH") h += `<tr><td>${T("Plus, in official Downhill training", "En plus, aux entraînements officiels de descente")}</td><td class="n">${q.training == null ? "—" : "+ " + q.training}</td><td class="art">COC 2.5.1</td></tr>`;
+  h += "</tbody></table></div>";
+  if (pub && q.pubTotal == null) h += `<p class="muted">${T(`${esc(v)} is not on the FIS quota list of the period: normal quota calculated.`, `${esc(v)} ne figure pas sur la liste des quotas FIS de la période : quota normal calculé.`)}</p>`;
+  h += `<p class="muted">${T("Conditions: max. 140 FIS points (COC 2.1). ", "Conditions : au plus 140 points FIS (COC 2.1). ")}${isSpeed(state.d) ? T("DH, SG and AC at the same venue: the highest of the three quotas applies (COC 2.2.1).", "DH, SG et AC sur le même site : le plus élevé des trois quotas s’applique (COC 2.2.1).") : T("GS and SL at the same venue: the higher of the two quotas applies to both (COC 2.2.1.1).", "GS et SL sur le même site : le plus élevé des deux quotas s’applique aux deux (COC 2.2.1.1).")}</p>`;
+  el.innerHTML = h;
+}
+
 function renderProjection() {
   const el = document.getElementById("projection");
   const f = state.frozen, l = state.latest;
@@ -404,7 +445,8 @@ function renderNations() {
   const set = new Set([...Object.keys(map), ...(pub ? Object.keys(pub.rows) : []), ...wcslRows(state.g, state.d).map(r => r[1]), state.nation]);
   const rows = [...set].map(n => ({ n, q: computeQuota(map, n, state.g, state.d, pub) }))
     .sort((a, b) => b.q.normal - a.q.normal || b.q.top100 - a.q.top100 || a.n.localeCompare(b.n));
-  let h = `<h2>${T("All nations", "Toutes les nations")} — ${raceLabel(state.g, state.d)}</h2>`;
+  const wasOpen = !!el.querySelector("details[open]");
+  let h = `<details${wasOpen ? " open" : ""}><summary><h2>${T("All nations", "Toutes les nations")} — ${raceLabel(state.g, state.d)}</h2><span class="hint">${T("(click to show)", "(cliquer pour afficher)")}</span></summary>`;
   h += `<p class="note">${T(`Starts of each nation in a European Cup race organised by ${esc(state.nation)}. Nations not listed have the basic quota only (${state.d === "DH" ? 3 : 2}).`, `Départs de chaque nation dans une course de Coupe d’Europe organisée par ${esc(state.nation)}. Les nations absentes du tableau n’ont que le quota de base (${state.d === "DH" ? 3 : 2}).`)}</p>`;
   h += `<div class="scroll"><table><thead><tr><th>Nation</th><th class="n">Top 100</th><th class="n">National</th><th class="n">${T("Basic", "Base")}</th><th class="n">Normal</th>${isSpeed(state.d) ? `<th class="n">${T("Additional EC", "Additionnel CE")}</th>` : ""}<th class="n">${T("EC winner", "Vainqueur CE")}</th><th class="n">${T("Starts", "Départs")}</th><th class="n">+ Top 30 WCSL</th></tr></thead><tbody>`;
   for (const { n, q } of rows) {
@@ -413,7 +455,7 @@ function renderNations() {
     h += `<tr class="${org ? "sel" : ""}"><td>${flag(n)}${esc(n)}${org ? T(" · organiser", " · organisatrice") : ""}</td><td class="n">${q.top100}</td><td class="n">${q.national}</td><td class="n">${q.basic}</td><td class="n">${q.normal}${diff}</td>${isSpeed(state.d) ? `<td class="n">${EC_NATIONS.includes(n) ? (q.additional ?? "—") : "—"}</td>` : ""}<td class="n">${q.winner ? "+1" : ""}</td><td class="n"><b>${org ? q.organising : q.visiting}</b></td><td class="n">${wcslRows(state.g, state.d).filter(r => r[1] === n).length || ""}</td></tr>`;
   }
   h += "</tbody></table></div>";
-  h += wcslNote();
+  h += wcslNote() + "</details>";
   el.innerHTML = h;
 }
 
@@ -466,13 +508,13 @@ function renderAll() {
   applyLanguage();
   if (!dataReady()) {
     renderPeriod();
-    for (const id of ["nations", "coureurs"]) document.getElementById(id).hidden = true;
+    for (const id of ["nations", "coureurs", "visiteur"]) document.getElementById(id).hidden = true;
     document.getElementById("projection").hidden = true;
     document.getElementById("quota").innerHTML = `<div class="alert">${T("Data for this event are being prepared on the server. Please try again later.", "Les données de cette discipline sont en préparation sur le serveur. Réessayez plus tard.")}</div>`;
     return;
   }
-  for (const id of ["nations", "coureurs"]) document.getElementById(id).hidden = false;
-  renderPeriod(); renderQuota(); renderProjection(); renderNations(); renderAthletes();
+  for (const id of ["nations", "coureurs", "visiteur"]) document.getElementById(id).hidden = false;
+  renderPeriod(); renderQuota(); renderVisitor(); renderProjection(); renderNations(); renderAthletes();
 }
 
 /* ============================================================
@@ -544,7 +586,7 @@ document.getElementById("exportCancel").addEventListener("click", () => { export
 document.getElementById("exportGo").addEventListener("click", () => {
   const today = todayIso();
   // Parts left unticked are not printed.
-  const parts = { quota: ["#quota"], projection: ["#projection"], nations: ["#nations"], coureurs: ["#coureurs"], rules: [".rules"] };
+  const parts = { quota: ["#quota"], visiteur: ["#visiteur"], projection: ["#projection"], nations: ["#nations"], coureurs: ["#coureurs"], rules: [".rules"] };
   const skipped = [];
   exportBox.querySelectorAll("input").forEach(box => {
     if (box.checked) return;
